@@ -1,0 +1,134 @@
+<div class="lesson-details-container">
+  <!-- Header -->
+  <div class="details-header">
+    <button (click)="goBack()" class="back-btn">← Back to Lessons</button>
+    <h1>Lesson Details</h1>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading lesson details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Lesson Details -->
+  <div *ngIf="!loading && lesson && !error" class="details-content">
+    <!-- Lesson Header -->
+    <div class="lesson-header-section">
+      <div class="lesson-title-section">
+        <h2>{{ lesson.lessonName }}</h2>
+        <span class="chapter-badge">Chapter {{ lesson.chapter }}</span>
+      </div>
+      <div class="lesson-meta-section">
+        <div class="meta-item">
+          <span class="meta-label">Level:</span>
+          <span class="meta-value">{{ lesson.level }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Subject:</span>
+          <span class="meta-value">{{ lesson.subject }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Created By:</span>
+          <span class="meta-value">{{ lesson.createdBy?.prenom }} {{ lesson.createdBy?.nom }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="meta-label">Created:</span>
+          <span class="meta-value">{{ lesson.createdAt | date: 'medium' }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Sections -->
+    <div class="content-sections">
+      <!-- Conceptual Map -->
+      <div *ngIf="lesson.conceptualMapImage" class="content-section">
+        <div class="section-header">
+          <span class="section-icon">🗺️</span>
+          <h3>Conceptual Map (Carte Conceptuelle)</h3>
+        </div>
+        <div class="section-content">
+          <img 
+            [src]="getImageUrl(lesson.conceptualMapImage, 'conceptualMap')" 
+            alt="Conceptual Map"
+            class="content-image"
+          />
+        </div>
+      </div>
+
+      <!-- Textual Reminder -->
+      <div *ngIf="lesson.textualReminderImage" class="content-section">
+        <div class="section-header">
+          <span class="section-icon">📝</span>
+          <h3>Textual Reminder (Rappel Textuelle)</h3>
+        </div>
+        <div class="section-content">
+          <img 
+            [src]="getImageUrl(lesson.textualReminderImage, 'textualReminder')" 
+            alt="Textual Reminder"
+            class="content-image"
+          />
+        </div>
+      </div>
+
+      <!-- Reminder Video -->
+      <div *ngIf="lesson.reminderVideo" class="content-section">
+        <div class="section-header">
+          <span class="section-icon">🎥</span>
+          <h3>Reminder Video (Rappel Vidéo)</h3>
+        </div>
+        <div class="section-content">
+          <video 
+            controls 
+            class="content-video"
+            [src]="getImageUrl(lesson.reminderVideo, 'reminderVideo')"
+          ></video>
+        </div>
+      </div>
+
+      <!-- Exercise Images -->
+      <div *ngIf="getExerciseImages().length > 0" class="content-section">
+        <div class="section-header">
+          <span class="section-icon">✏️</span>
+          <h3>Exercise Images (Exercice)</h3>
+        </div>
+        <div class="section-content">
+          <div class="exercise-grid">
+            <div 
+              *ngFor="let exercise of getExerciseImages(); let i = index" 
+              class="exercise-item"
+              (click)="openImageModal(i)"
+            >
+              <img 
+                [src]="getExerciseImageUrl(exercise.data || exercise.buffer || exercise)" 
+                [alt]="'Exercise ' + (i + 1)"
+                class="exercise-thumbnail"
+              />
+              <span class="exercise-number">{{ i + 1 }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Image Modal -->
+  <div *ngIf="showImageModal && selectedImageIndex >= 0" class="modal-overlay" (click)="closeImageModal()">
+    <div class="modal-content" (click)="$event.stopPropagation()">
+      <button class="modal-close" (click)="closeImageModal()">✕</button>
+      <img 
+        [src]="getExerciseImageUrl(getExerciseImages()[selectedImageIndex]?.data || getExerciseImages()[selectedImageIndex]?.buffer || getExerciseImages()[selectedImageIndex])" 
+        alt="Exercise"
+        class="modal-image"
+      />
+      <div class="modal-info">
+        <p>Exercise {{ selectedImageIndex + 1 }} of {{ getExerciseImages().length }}</p>
+      </div>
+    </div>
+  </div>
+</div>

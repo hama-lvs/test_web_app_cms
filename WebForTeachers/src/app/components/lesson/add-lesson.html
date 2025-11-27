@@ -1,0 +1,192 @@
+<!-- Loading Overlay -->
+<div *ngIf="loading" class="loading-overlay">
+  <div class="loading-container">
+    <div class="spinner"></div>
+    <p>Adding Lesson...</p>
+    <p class="loading-subtitle">Please wait while your lesson is being saved</p>
+  </div>
+</div>
+
+<div class="lesson-card" [class.blur]="loading">
+  <div class="header">
+    <h1>Add New Lesson</h1>
+    <button (click)="goBack()" class="back-btn" [disabled]="loading">← Back</button>
+  </div>
+
+  <form (ngSubmit)="addLesson()">
+    <!-- Lesson Name -->
+    <div class="form-group">
+      <label for="lessonName">Lesson Name *</label>
+      <input
+        type="text"
+        id="lessonName"
+        [(ngModel)]="lessonName"
+        name="lessonName"
+        placeholder="Enter lesson name"
+        [disabled]="loading"
+        required
+      />
+    </div>
+
+    <!-- Level, Subject, Chapter -->
+    <div class="form-row">
+      <div class="form-group">
+        <label for="level">Level *</label>
+        <select
+          id="level"
+          [(ngModel)]="level"
+          name="level"
+          [disabled]="loading"
+          required
+        >
+          <option value="">Select level</option>
+          <option *ngFor="let l of levels" [value]="l">{{ l }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="subject">Subject (المادة) *</label>
+        <select
+          id="subject"
+          [(ngModel)]="subject"
+          name="subject"
+          [disabled]="loading"
+          required
+        >
+          <option value="">Select subject</option>
+          <option *ngFor="let s of subjects" [value]="s">{{ s }}</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="chapter">Chapter *</label>
+        <select
+          id="chapter"
+          [(ngModel)]="chapter"
+          name="chapter"
+          [disabled]="loading"
+          required
+        >
+          <option value="">Select chapter</option>
+          <option *ngFor="let c of chapters" [value]="c">{{ c }}</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Conceptual Map Image -->
+    <div class="form-group">
+      <label for="conceptualMap">Conceptual Map (Carte Conceptuelle) - Image</label>
+      <input
+        type="file"
+        id="conceptualMap"
+        (change)="onConceptualMapSelected($event)"
+        name="conceptualMap"
+        accept="image/*"
+      />
+      <small *ngIf="conceptualMapImage">✓ {{ conceptualMapImage.name }}</small>
+    </div>
+
+    <!-- Textual Reminder Image -->
+    <div class="form-group">
+      <label for="textualReminder">Textual Reminder (Rappel Textuelle) - Image</label>
+      <input
+        type="file"
+        id="textualReminder"
+        (change)="onTextualReminderSelected($event)"
+        name="textualReminder"
+        accept="image/*"
+      />
+      <small *ngIf="textualReminderImage">✓ {{ textualReminderImage.name }}</small>
+    </div>
+
+    <!-- Reminder Video -->
+    <div class="form-group">
+      <label for="reminderVideo">Reminder Video (Rappel Vidéo) - Video</label>
+      <input
+        type="file"
+        id="reminderVideo"
+        (change)="onReminderVideoSelected($event)"
+        name="reminderVideo"
+        accept="video/*"
+      />
+      <small *ngIf="reminderVideo">✓ {{ reminderVideo.name }}</small>
+    </div>
+
+    <!-- Exercise Images -->
+    <div class="form-group">
+      <label>Exercise Images (Exercice) - Multiple Images</label>
+      <div 
+        class="drag-drop-zone"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDropExerciseImages($event)"
+        [class.drag-over]="isDragOver"
+      >
+        <input
+          type="file"
+          #exerciseFileInput
+          (change)="onExerciseImagesSelected($event)"
+          name="exerciseImages"
+          accept="image/*"
+          multiple
+          hidden
+        />
+        <div class="drag-drop-content">
+          <span class="drag-drop-icon">📁</span>
+          <p class="drag-drop-text">Drag & drop images here or</p>
+          <button 
+            type="button"
+            (click)="exerciseFileInput.click()"
+            class="browse-btn"
+          >
+            Browse Files
+          </button>
+        </div>
+      </div>
+
+      <!-- Selected Files List -->
+      <div *ngIf="exerciseImages.length > 0" class="file-list">
+        <div class="file-list-header">
+          <small>✓ {{ exerciseImages.length }} image(s) selected</small>
+          <button 
+            type="button"
+            (click)="clearExerciseImages()"
+            class="clear-files-btn"
+          >
+            Clear All
+          </button>
+        </div>
+        <div class="file-items">
+          <div *ngFor="let img of exerciseImages; let i = index" class="file-item">
+            <span class="file-icon">🖼️</span>
+            <span class="file-name">{{ img.name }}</span>
+            <button 
+              type="button"
+              (click)="removeExerciseImage(i)"
+              class="remove-file-btn"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+      <div *ngIf="error" class="error-message">
+        {{ error }}
+      </div>
+
+      <div *ngIf="success" class="success-message">
+        {{ success }}
+      </div>
+
+      <div class="button-group">
+        <button type="submit" [disabled]="loading" class="submit-btn">
+          {{ loading ? 'Adding Lesson...' : 'Add Lesson' }}
+        </button>
+        <button type="button" (click)="goBack()" class="cancel-btn">
+          Cancel
+        </button>
+      </div>
+    </form>
+</div>

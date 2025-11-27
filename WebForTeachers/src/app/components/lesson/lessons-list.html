@@ -1,0 +1,121 @@
+<div class="lessons-container">
+  <div class="lessons-header">
+    <div class="header-content">
+      <h1>All Lessons</h1>
+      <div class="header-buttons">
+        <button (click)="loadLessons()" class="refresh-btn" [disabled]="loading">🔄 Refresh</button>
+        <button (click)="router.navigate(['/admin'])" class="back-btn">← Back</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="filter-group">
+      <label for="levelFilter">Filter by Level:</label>
+      <select
+        id="levelFilter"
+        [(ngModel)]="selectedLevel"
+        (change)="onLevelChange()"
+        name="levelFilter"
+      >
+        <option value="">All Levels</option>
+        <option *ngFor="let level of levels" [value]="level">{{ level }}</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="subjectFilter">Filter by Subject:</label>
+      <select
+        id="subjectFilter"
+        [(ngModel)]="selectedSubject"
+        (change)="onSubjectChange()"
+        name="subjectFilter"
+      >
+        <option value="">All Subjects</option>
+        <option *ngFor="let subject of subjects" [value]="subject">{{ subject }}</option>
+      </select>
+    </div>
+
+    <div class="filter-group">
+      <label for="searchInput">Search Lesson:</label>
+      <input
+        type="text"
+        id="searchInput"
+        [(ngModel)]="searchTerm"
+        (input)="onSearchChange()"
+        name="searchInput"
+        placeholder="Search by name or chapter..."
+      />
+    </div>
+
+    <button (click)="clearFilters()" class="clear-btn">Clear Filters</button>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading">
+    <p>Loading lessons...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-message">
+    {{ error }}
+  </div>
+
+  <!-- Empty State -->
+  <div *ngIf="!loading && filteredLessons.length === 0 && !error" class="empty-state">
+    <p>No lessons found. Try adjusting your filters.</p>
+  </div>
+
+  <!-- Lessons Grid -->
+  <div *ngIf="!loading && filteredLessons.length > 0" class="lessons-grid">
+    <div *ngFor="let lesson of filteredLessons" class="lesson-card">
+      <div class="lesson-header">
+        <h3>{{ lesson.lessonName }}</h3>
+        <span class="chapter-badge">Chapter {{ lesson.chapter }}</span>
+      </div>
+
+      <div class="lesson-meta">
+        <div class="meta-item">
+          <span class="label">Level:</span>
+          <span class="value">{{ lesson.level }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="label">Subject:</span>
+          <span class="value">{{ lesson.subject }}</span>
+        </div>
+        <div class="meta-item">
+          <span class="label">Teacher:</span>
+          <span class="value">{{ lesson.createdBy?.prenom }} {{ lesson.createdBy?.nom }}</span>
+        </div>
+      </div>
+
+      <div class="lesson-content">
+        <div class="content-item" *ngIf="lesson.conceptualMapImage">
+          <span class="icon">🗺️</span>
+          <span>Conceptual Map</span>
+        </div>
+        <div class="content-item" *ngIf="lesson.textualReminderImage">
+          <span class="icon">📝</span>
+          <span>Textual Reminder</span>
+        </div>
+        <div class="content-item" *ngIf="lesson.reminderVideo">
+          <span class="icon">🎥</span>
+          <span>Reminder Video</span>
+        </div>
+        <div class="content-item" *ngIf="lesson.exerciseImages && lesson.exerciseImages.length > 0">
+          <span class="icon">✏️</span>
+          <span>{{ lesson.exerciseImages.length }} Exercise(s)</span>
+        </div>
+      </div>
+
+      <div class="lesson-footer">
+        <small>{{ lesson.createdAt | date: 'short' }}</small>
+        <div class="button-group">
+          <button (click)="viewLessonDetails(lesson)" class="view-btn">👁️ View Details</button>
+          <button (click)="deleteLesson(lesson.id)" class="delete-btn">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

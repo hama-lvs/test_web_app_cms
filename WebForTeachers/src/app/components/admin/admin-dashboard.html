@@ -1,0 +1,42 @@
+<div class="admin-container">
+  <nav class="navbar">
+    <div class="navbar-content">
+      <h1 class="logo">EduDom Admin</h1>
+      <div class="nav-links">
+        <button (click)="openLessonsList()" class="nav-link">View Lessons</button>
+        <button (click)="openAddLessonForm()" class="nav-link">Add Lesson</button>
+      </div>
+      <div class="user-menu">
+        <span class="user-name">{{ user?.prenom }} {{ user?.nom }}</span>
+        <button (click)="logout()" class="logout-btn">Logout</button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="admin-content">
+    <!-- Default Dashboard View -->
+    <div *ngIf="isOnDashboard">
+      <div class="welcome-section">
+        <h2>Welcome, {{ user?.prenom }}!</h2>
+        <p>You are logged in as a teacher administrator</p>
+      </div>
+
+      <div class="user-info">
+        <h3>Your Information</h3>
+        <div class="info-grid">
+          <div class="info-item">
+            <label>Email:</label>
+            <p>{{ user?.email }}</p>
+          </div>
+          <div class="info-item">
+            <label>Role:</label>
+            <p>{{ user?.role }}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Child Routes -->
+    <router-outlet></router-outlet>
+  </main>
+</div>
